@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../controllers/auth_controller.dart';
 import 'package:intl/intl.dart';
+import 'package:share_plus/share_plus.dart';
 
 class ChatPage extends StatefulWidget {
   @override
@@ -28,7 +29,10 @@ class _ChatPageState extends State<ChatPage> {
           children: [
             CircleAvatar(
               backgroundColor: Colors.white,
-              child: Text(user['name'][0].toUpperCase(), style: TextStyle(color: Colors.green[800])),
+              child: Text(
+                user['name'][0].toUpperCase(),
+                style: TextStyle(color: Colors.green[800]),
+              ),
             ),
             SizedBox(width: 10),
             Text(
@@ -60,62 +64,93 @@ class _ChatPageState extends State<ChatPage> {
                         ? (data['timestamp'] as Timestamp).toDate()
                         : null;
 
-                    return Align(
-                      alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
-                      child: Column(
-                        crossAxisAlignment: isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-                        children: [
-                          Container(
-                            margin: EdgeInsets.symmetric(vertical: 5),
-                            padding: EdgeInsets.all(12),
-                            constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.75),
-                            decoration: BoxDecoration(
-                              color: isMe ? Colors.green[100] : Colors.white,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black12,
-                                  blurRadius: 4,
-                                  offset: Offset(0, 2),
-                                ),
-                              ],
-                              borderRadius: BorderRadius.only(
-                                topLeft: Radius.circular(14),
-                                topRight: Radius.circular(14),
-                                bottomLeft: isMe ? Radius.circular(14) : Radius.zero,
-                                bottomRight: isMe ? Radius.zero : Radius.circular(14),
+                    return GestureDetector(
+                      onLongPress: () async {
+                        await showMenu(
+                          context: context,
+                          position: RelativeRect.fromLTRB(
+                            MediaQuery.of(context).size.width / 2,
+                            MediaQuery.of(context).size.height / 2,
+                            MediaQuery.of(context).size.width / 2,
+                            0,
+                          ),
+                          items: [
+                            PopupMenuItem(
+                              child: ListTile(
+                                leading: Icon(Icons.share),
+                                title: Text('Share'),
+                                onTap: () {
+                                  Navigator.pop(context);
+                                  Share.share(data['message']);
+                                },
                               ),
                             ),
-                            child: Text(
-                              data['message'],
-                              style: TextStyle(fontSize: 16),
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.only(top: 2, left: 6, right: 6),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                if (time != null)
-                                  Text(
-                                    DateFormat('hh:mm a').format(time),
-                                    style: TextStyle(fontSize: 11, color: Colors.grey[600]),
+                            if (isMe)
+                              PopupMenuItem(
+                                child: ListTile(
+                                  leading: Icon(Icons.delete, color: Colors.red),
+                                  title: Text('Delete', style: TextStyle(color: Colors.red)),
+                                  onTap: () {
+                                    Navigator.pop(context);
+                                    _firestore
+                                        .collection('chats')
+                                        .doc(chatId)
+                                        .collection('messages')
+                                        .doc(doc.id)
+                                        .delete();
+                                  },
+                                ),
+                              ),
+                          ],
+                        );
+                      },
+                      child: Align(
+                        alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
+                        child: Column(
+                          crossAxisAlignment:
+                          isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              margin: EdgeInsets.symmetric(vertical: 5),
+                              padding: EdgeInsets.all(12),
+                              constraints: BoxConstraints(
+                                  maxWidth: MediaQuery.of(context).size.width * 0.75),
+                              decoration: BoxDecoration(
+                                color: isMe ? Colors.green[100] : Colors.white,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black12,
+                                    blurRadius: 4,
+                                    offset: Offset(0, 2),
                                   ),
-                                if (isMe)
-                                  IconButton(
-                                    icon: Icon(Icons.delete_outline, size: 18, color: Colors.red),
-                                    onPressed: () {
-                                      _firestore
-                                          .collection('chats')
-                                          .doc(chatId)
-                                          .collection('messages')
-                                          .doc(doc.id)
-                                          .delete();
-                                    },
-                                  ),
-                              ],
+                                ],
+                                borderRadius: BorderRadius.only(
+                                  topLeft: Radius.circular(14),
+                                  topRight: Radius.circular(14),
+                                  bottomLeft: isMe ? Radius.circular(14) : Radius.zero,
+                                  bottomRight: isMe ? Radius.zero : Radius.circular(14),
+                                ),
+                              ),
+                              child: Text(
+                                data['message'],
+                                style: TextStyle(fontSize: 16),
+                              ),
                             ),
-                          )
-                        ],
+                            Padding(
+                              padding: const EdgeInsets.only(top: 2, left: 6, right: 6),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  if (time != null)
+                                    Text(
+                                      DateFormat('hh:mm a').format(time),
+                                      style: TextStyle(fontSize: 11, color: Colors.grey[600]),
+                                    ),
+                                ],
+                              ),
+                            )
+                          ],
+                        ),
                       ),
                     );
                   }).toList(),
@@ -138,7 +173,8 @@ class _ChatPageState extends State<ChatPage> {
                       hintText: 'Type your message...',
                       filled: true,
                       fillColor: Color(0xFFF1F3F6),
-                      contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      contentPadding:
+                      EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(24),
                         borderSide: BorderSide.none,
@@ -153,7 +189,11 @@ class _ChatPageState extends State<ChatPage> {
                     icon: Icon(Icons.send, color: Colors.white),
                     onPressed: () {
                       if (_messageController.text.trim().isNotEmpty) {
-                        _firestore.collection('chats').doc(chatId).collection('messages').add({
+                        _firestore
+                            .collection('chats')
+                            .doc(chatId)
+                            .collection('messages')
+                            .add({
                           'message': _messageController.text.trim(),
                           'senderId': authController.user!.uid,
                           'receiverId': user['uid'],
@@ -173,7 +213,7 @@ class _ChatPageState extends State<ChatPage> {
   }
 }
 
-// Extension for chat ID generation
+// 🔗 Extension for Chat ID generation
 extension ChatIdGenerator on AuthController {
   String getChatId(String user1, String user2) {
     return user1.hashCode <= user2.hashCode ? '$user1-$user2' : '$user2-$user1';

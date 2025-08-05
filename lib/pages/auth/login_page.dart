@@ -2,10 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../controllers/auth_controller.dart';
 
-class LoginPage extends StatelessWidget {
+class LoginPage extends StatefulWidget {
+  @override
+  State<LoginPage> createState() => _LoginPageState();
+}
+
+class _LoginPageState extends State<LoginPage> {
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
   final authController = Get.find<AuthController>();
+
+  bool _obscurePassword = true;
 
   @override
   Widget build(BuildContext context) {
@@ -44,15 +51,25 @@ class LoginPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 20),
 
-                // Password
+                // Password with visibility toggle
                 TextField(
                   controller: passwordController,
-                  decoration: const InputDecoration(
+                  obscureText: _obscurePassword,
+                  decoration: InputDecoration(
                     labelText: 'Password',
-                    prefixIcon: Icon(Icons.lock),
-                    border: OutlineInputBorder(),
+                    prefixIcon: const Icon(Icons.lock),
+                    border: const OutlineInputBorder(),
+                    suffixIcon: IconButton(
+                      icon: Icon(
+                        _obscurePassword ? Icons.visibility_off : Icons.visibility,
+                      ),
+                      onPressed: () {
+                        setState(() {
+                          _obscurePassword = !_obscurePassword;
+                        });
+                      },
+                    ),
                   ),
-                  obscureText: true,
                 ),
                 const SizedBox(height: 30),
 
@@ -65,8 +82,11 @@ class LoginPage extends StatelessWidget {
                       final password = passwordController.text.trim();
 
                       if (email.isEmpty || password.isEmpty) {
-                        Get.snackbar('Error', 'Please enter both email and password',
-                            snackPosition: SnackPosition.BOTTOM);
+                        Get.snackbar(
+                          'Error',
+                          'Please enter both email and password',
+                          snackPosition: SnackPosition.BOTTOM,
+                        );
                       } else {
                         authController.signIn(email, password);
                       }
@@ -81,7 +101,6 @@ class LoginPage extends StatelessWidget {
                     child: const Text('Login', style: TextStyle(fontSize: 16)),
                   ),
                 ),
-
                 const SizedBox(height: 20),
 
                 // Sign Up Navigation

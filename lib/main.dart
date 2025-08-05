@@ -1,3 +1,4 @@
+import 'package:chatapp/pages/auth/auth_page.dart';
 import 'package:chatapp/pages/auth/login_page.dart';
 import 'package:chatapp/pages/auth/signup_page.dart';
 import 'package:chatapp/pages/chat_page.dart';
@@ -23,13 +24,13 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'Chat App',
       theme: ThemeData(primarySwatch: Colors.blue),
-      initialRoute: '/login',
+      initialRoute: '/auth',
       getPages: [
         GetPage(name: '/login', page: () => LoginPage()),
+        GetPage(name: '/auth', page: () => AuthPage()),
         GetPage(name: '/signup', page: () => SignUpPage()),
         GetPage(name: '/home', page: () => HomePage()),
-        GetPage(name: '/chat', page: () => ChatPage()),
-      ],
+        GetPage(name: '/chat', page: () => ChatPage()),],
     );
   }
 }
